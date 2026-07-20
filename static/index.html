@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f7f2" />
+    <title>japanese-reading-learner</title>
+    <link rel="stylesheet" href="styles.css?v=20260720" />
+  </head>
+  <body>
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="sideDrawer" class="side-drawer" aria-label="设置面板" aria-hidden="true">
+      <div class="drawer-grip"></div>
+      <div class="drawer-head">
+        <span class="pill">学习设置</span>
+        <h1>阅读顺序</h1>
+        <p class="muted">控制从主页点击“学习”时，下一篇文章如何挑选。</p>
+      </div>
+      <section class="drawer-section">
+        <h2>学习随机性</h2>
+        <label class="choice-row">
+          <input type="radio" name="studyOrder" value="lengthAsc" />
+          <span>
+            <b>阅读量升序学习</b>
+            <small>先读较短文章，再逐渐增加阅读量。</small>
+          </span>
+        </label>
+        <label class="choice-row">
+          <input type="radio" name="studyOrder" value="lengthDesc" />
+          <span>
+            <b>阅读量降序学习</b>
+            <small>先挑战较长文章，适合冲刺训练。</small>
+          </span>
+        </label>
+        <label class="choice-row">
+          <input type="radio" name="studyOrder" value="random" />
+          <span>
+            <b>随机学习</b>
+            <small>每次随机抽一篇未学习文章。</small>
+          </span>
+        </label>
+      </section>
+    </aside>
+    <div class="phone-shell" id="phoneShell">
+      <header class="app-bar">
+        <button id="menuBtn" class="menu-button" type="button" aria-label="打开设置面板" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <button id="backBtn" class="back-button" type="button" hidden>‹</button>
+        <div class="app-title">
+          <span id="appKicker">阅读学习器</span>
+          <strong id="appTitleText">japanese-reading-learner</strong>
+        </div>
+      </header>
+
+      <section id="homeView" class="home-panel">
+        <div class="home-copy">
+          <span class="pill">JLPT N2 风格原创</span>
+          <h1>先读原文，再逐句拆开</h1>
+          <p>内置 80 篇无版权风险的原创 N2+ 风格长文。全文页显示逐字假名，逐句页专注原句、翻译、语法和分色结构。</p>
+        </div>
+
+        <section class="daily-grid">
+          <article class="daily-card">
+            <span>已学习</span>
+            <strong><b id="learnedCount">0</b>/<b id="totalCount">0</b></strong>
+            <div class="mini-bar"><i id="learnedBar"></i></div>
+          </article>
+          <article class="daily-card">
+            <span>平均分</span>
+            <strong><b id="averageScore">0</b>/100</strong>
+            <div class="mini-bar"><i id="scoreBar"></i></div>
+          </article>
+        </section>
+
+        <div class="launch-grid">
+          <button class="launch-card" data-action="pick-learn" type="button">
+            <span class="launch-icon">学</span>
+            <b>学习</b>
+            <small>按设置抽未学文章</small>
+          </button>
+          <button class="launch-card" data-action="pick-review" type="button">
+            <span class="launch-icon">复</span>
+            <b>复习</b>
+            <small>优先弱项文章</small>
+          </button>
+          <button class="launch-card" data-view="library" type="button">
+            <span class="launch-icon">库</span>
+            <b>文章库</b>
+            <small>筛选与来源</small>
+          </button>
+        </div>
+
+        <section class="weak-panel">
+          <div class="weak-head">
+            <div>
+              <span class="eyebrow">版权策略</span>
+              <h2>当前内容全部为项目原创</h2>
+            </div>
+          </div>
+          <p class="muted">这些文章只仿 N2 阅读难度和题材，不冒充 JLPT 真题，不复制网上文章。安卓版本也会离线内置同一批内容。</p>
+        </section>
+      </section>
+
+      <main>
+        <section id="libraryView" class="view">
+          <div class="search-row">
+            <input id="searchInput" type="search" placeholder="搜索标题、题材、正文关键词..." autocomplete="off" />
+            <div class="filter-row">
+              <select id="statusFilter">
+                <option value="all">全部状态</option>
+                <option value="new">未学习</option>
+                <option value="learned">已学习</option>
+                <option value="weak">不熟练</option>
+                <option value="strong">熟练</option>
+              </select>
+              <select id="genreFilter">
+                <option value="all">全部题材</option>
+              </select>
+            </div>
+          </div>
+          <div id="libraryList" class="library-list"></div>
+        </section>
+
+        <section id="readingView" class="view">
+          <article id="readingStage"></article>
+        </section>
+
+        <section id="sentenceView" class="view">
+          <article id="sentenceStage"></article>
+        </section>
+
+        <section id="quizView" class="view">
+          <article id="quizStage"></article>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js?v=20260720"></script>
+  </body>
+</html>

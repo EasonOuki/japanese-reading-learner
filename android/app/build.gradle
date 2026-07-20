@@ -1,0 +1,33 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.easonouki.japanesereadinglearner"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.easonouki.japanesereadinglearner"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0-android-dev"
+    }
+}
+
+def generatedAssetsDir = layout.buildDirectory.dir("generated/assets/learner").get().asFile
+
+tasks.register("syncLearnerAssets", Copy) {
+    into(generatedAssetsDir)
+    from(rootProject.projectDir.parentFile.toPath().resolve("static")) {
+        into("www")
+    }
+    from(rootProject.projectDir.parentFile.toPath().resolve("data")) {
+        include("readings.json")
+        include("grammar_index.json")
+        into("data")
+    }
+}
+
+android.sourceSets.main.assets.srcDir(generatedAssetsDir)
+preBuild.dependsOn(syncLearnerAssets)
