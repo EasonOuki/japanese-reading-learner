@@ -434,6 +434,10 @@ input, select {
 }
 
 .reading-title h1 { font-size: 24px; line-height: 1.25; }
+[data-toggle-ruby] { margin-bottom: 12px; }
+[data-quiz-text] summary { cursor: pointer; color: var(--brand); font-weight: 700; }
+[data-quiz-text] p { margin-top: 12px; }
+.explanation p { white-space: pre-line; }
 .article-text {
   white-space: pre-line;
   font-size: 20px;

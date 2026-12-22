@@ -1,7 +1,10 @@
 const fs = require("fs");
 const path = require("path");
 
-const outPath = path.join(__dirname, "..", "data", "readings.json");
+// Historical N2+ templates are for comparison only. Never replace the edited corpus.
+const outputDir = path.join(__dirname, "..", "tmp");
+fs.mkdirSync(outputDir, { recursive: true });
+const outPath = path.join(outputDir, "legacy-readings.json");
 
 const themes = [
   {
@@ -377,5 +380,5 @@ const readings = Array.from({ length: 80 }, (_, index) => makeArticle(index + 1)
 fs.writeFileSync(outPath, JSON.stringify(readings, null, 2), "utf8");
 
 const lengths = readings.map((item) => item.sentences.map((sentence) => sentence.text).join("").length);
-console.log(`wrote ${readings.length} readings`);
+console.log(`wrote ${readings.length} legacy examples to ${outPath}`);
 console.log(`min chars ${Math.min(...lengths)}, max chars ${Math.max(...lengths)}`);

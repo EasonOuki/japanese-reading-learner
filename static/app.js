@@ -5,6 +5,7 @@ const state = {
   library: [],
   genres: new Set(),
   answerVisible: false,
+  showRuby: true,
   returnView: "home",
   quizAnswers: {},
   settings: { studyOrder: "random" },
@@ -33,6 +34,7 @@ const els = {
   sentenceStage: $("#sentenceStage"),
   quizStage: $("#quizStage"),
   searchInput: $("#searchInput"),
+  typeFilter: $("#typeFilter"),
   statusFilter: $("#statusFilter"),
   genreFilter: $("#genreFilter"),
 };
@@ -415,8 +417,16 @@ Object.assign(KANJI_FURIGANA, {
   "面": "めん", "顔": "かお", "類": "るい", "齢": "れい"
 });
 
-function renderRuby(text = "") {
+function renderRuby(text = "", readings) {
   const source = String(text || "");
+  if (Array.isArray(readings)) {
+    let next = 0;
+    return Array.from(source, char => {
+      if (!/[一-龯々〇]/u.test(char)) return escapeHtml(char);
+      const kana = readings[next++];
+      return kana ? `<ruby>${escapeHtml(char)}<rt>${escapeHtml(kana)}</rt></ruby>` : escapeHtml(char);
+    }).join("");
+  }
   let html = "";
   for (let index = 0; index < source.length;) {
     const matched = RUBY_KEYS.find((key) => source.startsWith(key, index));
@@ -541,7 +551,9 @@ function localSaveProgress() {
 }
 
 function localReadingText(reading) {
-  return (reading.sentences || []).map((sentence) => sentence.text).join("\n");
+  return (reading.sentences || []).map((sentence, index) =>
+    (index && sentence.paragraph !== false ? "\n" : "") + sentence.text
+  ).join("");
 }
 
 function localSentenceStates(progress, readingId) {
@@ -978,13 +990,14 @@ function renderReading() {
           <span class="pill">${escapeHtml(reading.genre)}</span>
           ${statusBadge(progress)}
         </div>
-        <h1>${renderJapanese(reading.title)}</h1>
+        <h1 lang="ja">${state.showRuby ? renderRuby(reading.title, reading.titleRuby) : escapeHtml(reading.title)}</h1>
         <p class="muted">${escapeHtml(sourceLine(reading))}</p>
         <p class="muted">${escapeHtml(reading.sourceNote)}</p>
       </section>
     </div>
     <section class="card">
-      <p class="article-text">${renderJapanese(reading.text)}</p>
+      <button type="button" class="soft-button" data-toggle-ruby>${state.showRuby ? "隐藏注音" : "显示注音"}</button>
+      <p class="article-text" lang="ja">${state.showRuby ? renderRuby(reading.text, reading.ruby) : escapeHtml(reading.text)}</p>
     </section>
     <div class="actions">
       <button class="primary-button" data-start-sentences type="button">逐句学习</button>
@@ -1030,8 +1043,7 @@ function startQuiz() {
 
 function renderQuiz() {
   const reading = state.reading;
-  const questionLimit = ((reading?.text || "").replaceAll("\n", "").length >= 700 || (reading?.sentences || []).length >= 10) ? 4 : 2;
-  const questions = (reading?.questions || []).slice(0, questionLimit);
+  const questions = reading?.questions || [];
   if (!questions.length) {
     els.quizStage.innerHTML = `
       <section class="empty-state">
@@ -1047,7 +1059,11 @@ function renderQuiz() {
     <section class="quiz-head card">
       <span class="pill">理解检测</span>
       <h1>${escapeHtml(reading.title)}</h1>
-      <p class="muted">选择后会立刻显示答案详解。题目主要检查你是否抓住文章的观点、原因和细节关系。</p>
+      <p class="muted">共 ${questions.length} 题。选择后会立刻显示答案详解。</p>
+      <details data-quiz-text>
+        <summary>对照原文（无注音）</summary>
+        <p class="article-text" lang="ja">${escapeHtml(reading.text)}</p>
+      </details>
     </section>
     <div class="quiz-list">
       ${questions.map(renderQuestion).join("")}
@@ -1116,7 +1132,9 @@ async function answerQuestion(questionId, optionIndex) {
     state.reading = data.reading;
     updateSummary(data.summary);
   }
+  const wasOpen = els.quizStage.querySelector("[data-quiz-text]")?.open;
   renderQuiz();
+  if (wasOpen) els.quizStage.querySelector("[data-quiz-text]").open = true;
 }
 
 function renderSentence() {
@@ -1251,7 +1269,8 @@ async function loadLibrary(push = true) {
     source: "all",
   });
   const data = await api(`/api/readings?${params}`);
-  state.library = data.items;
+  const type = els.typeFilter.value;
+  state.library = type === "all" ? data.items : data.items.filter(item => item.tags?.includes(type));
   refreshGenreOptions(data.items);
   updateSummary(data.summary);
   renderLibrary();
@@ -1270,6 +1289,12 @@ function bindEvents() {
   document.querySelectorAll("[data-action='pick-review']").forEach((button) => button.addEventListener("click", () => pickReading("review")));
   document.querySelectorAll("[data-view='library']").forEach((button) => button.addEventListener("click", () => loadLibrary()));
   els.readingStage.addEventListener("click", (event) => {
+    if (event.target.closest("[data-toggle-ruby]")) {
+      state.showRuby = !state.showRuby;
+      renderReading();
+      els.readingStage.querySelector("[data-toggle-ruby]").focus({ preventScroll: true });
+      return;
+    }
     if (event.target.closest("[data-start-sentences]")) startSentences();
     if (event.target.closest("[data-start-quiz]")) startQuiz();
     const mark = event.target.closest("[data-mark-reading]");
@@ -1298,7 +1323,7 @@ function bindEvents() {
     const card = event.target.closest("[data-reading-id]");
     if (card) openReading(card.dataset.readingId);
   });
-  [els.searchInput, els.statusFilter, els.genreFilter].forEach((el) => {
+  [els.searchInput, els.typeFilter, els.statusFilter, els.genreFilter].forEach((el) => {
     el.addEventListener(el === els.searchInput ? "input" : "change", () => {
       window.clearTimeout(el._timer);
       el._timer = window.setTimeout(() => loadLibrary(false), 160);

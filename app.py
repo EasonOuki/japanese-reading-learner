@@ -74,7 +74,10 @@ refresh_content(force=True)
 
 
 def reading_text(reading: dict) -> str:
-    return "\n".join(sentence["text"] for sentence in reading.get("sentences", []))
+    return "".join(
+        ("\n" if index and sentence.get("paragraph", True) else "") + sentence["text"]
+        for index, sentence in enumerate(reading.get("sentences", []))
+    )
 
 
 def load_progress() -> dict:
